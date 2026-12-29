@@ -1903,6 +1903,11 @@ static void test_page_flip(struct device *dev, struct pipe_arg *pipes, unsigned 
 	                 UTIL_PATTERN_PLAIN, &other_bo, &other_fb_id))
 		return;
 
+	if (bo_copy(other_bo, dev->mode.bo)) {
+		fprintf(stderr, "failed to copy front buffer\n");
+		goto err_rmfb;
+	}
+
 	for (i = 0; i < count; i++) {
 		struct pipe_arg *pipe = &pipes[i];
 

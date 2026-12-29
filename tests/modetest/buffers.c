@@ -393,6 +393,30 @@ bo_create(int fd, unsigned int format,
 	return bo;
 }
 
+int bo_copy(struct bo *dst, struct bo *src)
+{
+	void *dst_ptr, *src_ptr;
+	int ret;
+
+	if (!dst || !src || dst->size != src->size)
+		return -EINVAL;
+
+	ret = bo_map(src, &src_ptr);
+	if (ret)
+		return ret;
+
+	ret = bo_map(dst, &dst_ptr);
+	if (ret)
+		goto out_unmap_src;
+
+	memcpy(dst_ptr, src_ptr, src->size);
+	bo_unmap(dst);
+
+out_unmap_src:
+	bo_unmap(src);
+	return ret;
+}
+
 void bo_destroy(struct bo *bo)
 {
 	int ret;
